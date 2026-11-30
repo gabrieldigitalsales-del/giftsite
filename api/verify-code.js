@@ -67,7 +67,7 @@ async function callProvider({ apiUrl, code, index, noncestr, timestamp, sign, ip
     const rawText = await apiResponse.text();
     let payload;
     try { payload = JSON.parse(rawText); }
-    catch { return { ok: false, error: 'Resposta inválida da central de verificação.' }; }
+    catch { console.warn('anti-fake: resposta não JSON', { status: apiResponse.status }); return { ok: false, error: 'Resposta inválida da central de verificação.' }; }
     return { ok: apiResponse.ok, payload, error: apiResponse.ok ? null : 'A central de verificação retornou erro.' };
   } finally {
     clearTimeout(timeout);
@@ -106,11 +106,16 @@ export default async function handler(req, res) {
 
     const providerResult = await callProvider({ apiUrl, code, index, noncestr, timestamp, sign, ip, longitude, latitude });
     if (!providerResult?.ok) {
+      console.warn('anti-fake: falha do fornecedor', { error: providerResult?.error });
       return res.status(502).json({ ok: false, status: 'error', error: 'Falha de conexão com a central de autenticação.' });
     }
 
     const data = providerResult.payload?.data || {};
-    const queryTimes = Math.max(0, Number(data.queryTimes || 0));
+    if (data.queryTimes == null || !Number.isFinite(Number(data.queryTimes)) || Number(data.queryTimes) < 0 || !String(data.companyName || '').trim() || !String(data.serial || '').trim()) {
+      console.warn('anti-fake: resposta sem confirmação suficiente');
+      return res.status(502).json({ ok: false, status: 'error', error: 'A central não confirmou a autenticidade do código.' });
+    }
+    const queryTimes = Number(data.queryTimes);
     const remaining = Math.max(0, maxQueryTimes - queryTimes);
     const status = queryTimes > maxQueryTimes ? 'expired' : 'authentic';
 
@@ -126,7 +131,8 @@ export default async function handler(req, res) {
       maxQueryTimes,
       checkedAt: new Date().toISOString(),
     });
-  } catch {
+  } catch (error) {
+    console.error('anti-fake: falha de consulta', { name: error?.name, cause: error?.cause?.code });
     return res.status(500).json({ ok: false, status: 'error', error: 'Não foi possível concluir a consulta agora.' });
   }
 }
