@@ -39,14 +39,6 @@
       "destination": "/anti-fake-query/index.html"
     },
     {
-      "source": "/anti-fake-query2",
-      "destination": "/anti-fake-query2/index.html"
-    },
-    {
-      "source": "/anti-fake-query2/",
-      "destination": "/anti-fake-query2/index.html"
-    },
-    {
       "source": "/api/asy-verify",
       "destination": "/api/asy-verify"
     },
