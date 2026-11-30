@@ -31,14 +31,6 @@
   ],
   "rewrites": [
     {
-      "source": "/anti-fake-query2",
-      "destination": "/anti-fake-query2/index.html"
-    },
-    {
-      "source": "/anti-fake-query2/",
-      "destination": "/anti-fake-query2/index.html"
-    },
-    {
       "source": "/anti-fake-query",
       "destination": "/anti-fake-query/index.html"
     },
