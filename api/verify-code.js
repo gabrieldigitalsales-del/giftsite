@@ -1,6 +1,5 @@
 import crypto from 'node:crypto';
 
-const DEFAULT_INDEX = 'OvKor22118uH4kN';
 const DEFAULT_API_URL = 'https://m.asy315.vip/query/open';
 const DEFAULT_MAX_QUERY_TIMES = 5;
 const RATE_WINDOW_MS = 10 * 60 * 1000;
@@ -8,7 +7,7 @@ const RATE_MAX = 20;
 const attempts = new Map();
 
 function randomString(length = 8) {
-  return crypto.randomBytes(Math.ceil(length * 0.75)).toString('base64url').slice(0, length);
+  return crypto.randomBytes(length).toString('hex').slice(0, length);
 }
 function md5(value) { return crypto.createHash('md5').update(value).digest('hex'); }
 function getClientIp(req) {
@@ -59,9 +58,6 @@ async function callProvider({ apiUrl, code, index, noncestr, timestamp, sign, ip
         index,
         noncestr,
         timestamp: String(timestamp),
-        ip: String(ip || ''),
-        longitude: String(longitude || '0'),
-        latitude: String(latitude || '0'),
       },
     });
     const rawText = await apiResponse.text();
@@ -94,7 +90,8 @@ export default async function handler(req, res) {
       return res.status(400).json({ ok: false, status: 'invalid', error: 'Código inválido ou incompleto.' });
     }
 
-    const index = process.env.ANTI_FAKE_INDEX || DEFAULT_INDEX;
+    const index = process.env.ASY_AUTH_INDEX?.trim();
+    if (!index) return res.status(503).json({ok:false,status:'error',error:'Central de verificação não configurada.'});
     const apiUrl = process.env.ANTI_FAKE_API_URL || DEFAULT_API_URL;
     if (!String(apiUrl).startsWith('https://')) {
       return res.status(500).json({ ok: false, status: 'error', error: 'Central de verificação configurada de forma insegura.' });
@@ -110,6 +107,9 @@ export default async function handler(req, res) {
       return res.status(502).json({ ok: false, status: 'error', error: 'Falha de conexão com a central de autenticação.' });
     }
 
+    const providerStatus = Number(providerResult.payload?.status);
+    if (providerStatus === 10227) return res.status(404).json({ok:false,status:'invalid',error:'Código não encontrado.',providerStatus});
+    if (providerStatus !== 200 || providerResult.payload?.data?.isFind === false || providerResult.payload?.data?.isFind === 'false') return res.status(502).json({ok:false,status:'error',error:'A central não confirmou o código.',providerStatus});
     const data = providerResult.payload?.data || {};
     if (data.queryTimes == null || !Number.isFinite(Number(data.queryTimes)) || Number(data.queryTimes) < 0 || !String(data.companyName || '').trim() || !String(data.serial || '').trim()) {
       console.warn('anti-fake: resposta sem confirmação suficiente');
@@ -123,6 +123,7 @@ export default async function handler(req, res) {
       ok: true,
       status,
       code,
+      productName: String(data.productName || '').slice(0, 200),
       companyName: String(data.companyName || '').slice(0, 200),
       firstTime: data.firstTime || null,
       queryTimes,
