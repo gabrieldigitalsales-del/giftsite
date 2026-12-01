@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Consulta Anti-Falsificação | GIFT Excellence</title>
+    <meta name="description" content="Consulta oficial de autenticidade GIFT Excellence. Verifique se o produto é genuíno pelo código de segurança." />
+    <meta name="theme-color" content="#0f172a" />
+    <link rel="icon" href="/favicon.ico" />
+    <!-- 页面会被 rewrite 到 /anti-fake-query，相对路径会从根目录解析，所以写绝对路径 -->
+    <link rel="stylesheet" href="/coyote-verify/styles.css" />
+  </head>
+  <body>
+    <main class="page" id="page">
+      <img src="/logo-gift.png" alt="" class="gift-watermark" aria-hidden="true" />
+      <section class="verification-shell">
+        <img src="/coyote-logo-official.png" alt="Cigarros de Palha Coyote" class="coyote-logo" />
+        <h1 class="status-title" id="status-title"></h1>
+        <p class="status-message" id="status-message"></p>
+
+        <div class="result-table">
+          <div class="table-row">
+            <div class="table-label">Código:</div>
+            <div class="table-value" id="value-code">—</div>
+          </div>
+          <div class="table-row">
+            <div class="table-label">Empresa:</div>
+            <div class="table-value" id="value-company">COYOTE</div>
+          </div>
+          <div class="table-row">
+            <div class="table-label">Primeira Consulta:</div>
+            <div class="table-value" id="value-first">—</div>
+          </div>
+          <div class="table-row">
+            <div class="table-label">Verificação Restante:</div>
+            <div class="table-value" id="value-remaining">—</div>
+          </div>
+          <div class="table-row">
+            <div class="table-label">N° de série:</div>
+            <div class="table-value" id="value-serial">—</div>
+          </div>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/coyote-verify/app.js"></script>
+  </body>
+</html>

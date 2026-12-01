@@ -4,6 +4,11 @@
       "source": "/financeiro",
       "destination": "https://financeiro-gift.vercel.app",
       "permanent": true
+    },
+    {
+      "source": "/anti-fake-query/index.html",
+      "destination": "/anti-fake-query",
+      "permanent": false
     }
   ],
   "headers": [
@@ -32,15 +37,23 @@
   "rewrites": [
     {
       "source": "/anti-fake-query",
-      "destination": "/anti-fake-query/index.html"
+      "destination": "/coyote-verify/index.html"
     },
     {
       "source": "/anti-fake-query/",
-      "destination": "/anti-fake-query/index.html"
+      "destination": "/coyote-verify/index.html"
     },
     {
       "source": "/api/asy-verify",
       "destination": "/api/asy-verify"
+    },
+    {
+      "source": "/anti-fake-query2",
+      "destination": "/anti-fake-query2/index.html"
+    },
+    {
+      "source": "/anti-fake-query2/",
+      "destination": "/anti-fake-query2/index.html"
     },
     {
       "source": "/(.*)",
