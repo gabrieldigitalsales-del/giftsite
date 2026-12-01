@@ -263,16 +263,25 @@ async function query(rawCode) {
 
   const status = Number(payload?.status);
   const data = payload?.data || {};
-  const found = data.isFind === true || data.isFind === 'true';
+  const queryTimes = Number(data.queryTimes);
+  // 正常码的响应里根本没有 isFind 字段，只有查不到时才带 isFind: "false"。
+  // 所以不能要求 isFind 为 true，只能排除明确的 false，再用几个必填字段兜底。
+  const confirmed =
+    status === 200 &&
+    data.isFind !== false &&
+    data.isFind !== 'false' &&
+    Number.isFinite(queryTimes) &&
+    queryTimes >= 0 &&
+    String(data.companyName || '').trim() !== '' &&
+    String(data.serial || '').trim() !== '';
 
   if (status === 10227) {
     // 码不在库里
     state = 'notfound';
-  } else if (status !== 200 || !found) {
+  } else if (!confirmed) {
     // 10222/10223 是签名或 index 不对，其余是上游异常，都别显示成"码无效"
     state = 'error';
   } else {
-    const queryTimes = Number(data.queryTimes || 0);
     const expired = queryTimes > MAX_QUERY_TIMES;
     result = {
       code,
