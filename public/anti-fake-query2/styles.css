@@ -52,22 +52,12 @@ body {
   text-align: center;
 }
 
-/* 原页面这里是一张 300px 宽的 logo 图（480x340），这里换成文字。
-   宽高比照着 logo 的 480/340 占位，下面的标题和表格才会落在同一位置。 */
+/* logo 自带透明背景，720x791，宽度定死、高度跟着走 */
 .brand {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: min(300px, 78vw);
-  aspect-ratio: 480 / 340;
+  display: block;
+  width: min(340px, 82vw);
+  height: auto;
   margin: 0 auto 26px;
-  /* 设计图是粗衬线展示字体，系统里没有就落到衬线，别再回退成默认无衬线 */
-  font-family: 'Rockwell Extra Bold', Rockwell, 'Roboto Slab', Georgia, 'Times New Roman', serif;
-  font-size: 38px;
-  font-weight: 900;
-  letter-spacing: 0.02em;
-  line-height: 1.1;
-  color: #111;
 }
 
 .status-title {
@@ -137,9 +127,8 @@ body {
   }
 
   .brand {
-    width: min(280px, 72vw);
+    width: min(300px, 72vw);
     margin-bottom: 22px;
-    font-size: 36px;
   }
 
   .result-table {
@@ -160,9 +149,8 @@ body {
   }
 
   .brand {
-    width: min(245px, 78vw);
+    width: min(260px, 78vw);
     margin-bottom: 18px;
-    font-size: 32px;
   }
 
   .status-title {
@@ -204,9 +192,8 @@ body {
   }
 
   .brand {
-    width: min(225px, 80vw);
+    width: min(235px, 80vw);
     margin-bottom: 16px;
-    font-size: 29px;
   }
 
   .status-title {
